@@ -1,0 +1,34 @@
+{
+  "folders": [
+    {
+      "name": "ThesisCreator",
+      "path": "."
+    }
+  ],
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "ThesisCreator: Testleri çalıştır",
+        "type": "process",
+        "command": "python",
+        "args": ["-m", "thesiscreator", "check"],
+        "options": {
+          "cwd": "${workspaceFolder:ThesisCreator}"
+        },
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "ThesisCreator: GitHub main dalına gönder",
+        "type": "process",
+        "command": "python",
+        "args": ["scripts/push_main.py"],
+        "options": {
+          "cwd": "${workspaceFolder:ThesisCreator}"
+        },
+        "problemMatcher": []
+      }
+    ]
+  }
+}

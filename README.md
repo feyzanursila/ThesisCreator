@@ -15,6 +15,15 @@ Codex'te bu klasörü açın ve **“$tez-baslat. Alanımı ve ilgi alanlarımı
 
 İlk görüşmede düzey, kurum, bölüm, tez dili, teslim tarihi, ilgi alanı, veri erişimi ve kurumun yazım kılavuzu sorulur. Ajan uygun konuları özgün katkı, kaynak ve veri erişimi, etik yük, süre ve yöntem açısından karşılaştırıp önerisini gerekçelendirir.
 
+## VS Code çalışma alanı
+
+Projeyi VS Code'da [ThesisCreator.code-workspace](ThesisCreator.code-workspace) ile açın. Komut paletinde **Tasks: Run Task** seçeneğinden şu görevleri çalıştırabilirsiniz:
+
+- **ThesisCreator: Testleri çalıştır** tam çalışma alanı kontrolünü başlatır.
+- **ThesisCreator: GitHub main dalına gönder** yerel `main` dalında değişiklikler commit edilmişse tam testleri çalıştırır ve test edilen commit'i `origin/main` dalına gönderir.
+
+Görevler için `python` (3.11+) ve `git` komutlarının VS Code ortamında kullanılabilir olması gerekir. Gönderme görevi Git'in mevcut GitHub oturumunu kullanır.
+
 ## Klasörler ve komutlar
 
 | Yer | İçerik |
