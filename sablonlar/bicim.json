@@ -1,0 +1,30 @@
+{
+  "durum": "taslak",
+  "kilavuz": "",
+  "dil": "tr-TR",
+  "yazi_tipi": "Times New Roman",
+  "govde_pt": 12,
+  "baslik_pt": [
+    14,
+    12,
+    12
+  ],
+  "satir_araligi": 1.5,
+  "paragraf_sonrasi_pt": 6,
+  "ilk_satir_cm": 1.25,
+  "kenar_cm": {
+    "ust": 2.5,
+    "alt": 2.5,
+    "sol": 3.5,
+    "sag": 2.5
+  },
+  "govde_hizasi": "iki-yana",
+  "on_sayfa_numarasi": "lowerRoman",
+  "ana_bolum_yeni_sayfa": true,
+  "etiketler": {
+    "icindekiler": "İçindekiler",
+    "danisman": "Danışman",
+    "tablo": "Tablo",
+    "sekil": "Şekil"
+  }
+}

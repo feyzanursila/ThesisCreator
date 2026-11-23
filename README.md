@@ -1,0 +1,36 @@
+# ThesisCreator
+
+Konu seçiminden Word teslimine kadar bir akademik araştırma projesini yönetmek için Codex çalışma alanı. Lisans, yüksek lisans ve doktora tezlerine uyarlanır. Öğrenci araştırma kararlarını verir. Ajanlar seçenekleri karşılaştırır, işi üretir, kanıtları inceler ve ilerlemeyi dosyalara kaydeder.
+
+## İlk tez
+
+Python 3.11 veya üzeri bir ortamda:
+
+```text
+python -m pip install -r requirements.txt
+python -m thesiscreator check
+```
+
+Codex'te bu klasörü açın ve **“$tez-baslat. Alanımı ve ilgi alanlarımı sorarak başlayalım.”** yazın. Mevcut bir çalışmayı sürdürmek için **“$tez-devam. Açık tezleri künyelerinden listele.”** yazın. Beceriler erişilemiyorsa aynı istekle `AGENTS.md` dosyasını belirtin. İnceleme veya doğrulama aşamasında **$tez-incele** komutunu temiz bir oturumda kullanabilirsiniz.
+
+İlk görüşmede düzey, kurum, bölüm, tez dili, teslim tarihi, ilgi alanı, veri erişimi ve kurumun yazım kılavuzu sorulur. Ajan uygun konuları özgün katkı, kaynak ve veri erişimi, etik yük, süre ve yöntem açısından karşılaştırıp önerisini gerekçelendirir.
+
+## Klasörler ve komutlar
+
+| Yer | İçerik |
+| --- | --- |
+| [tezler/](tezler/KUNYE.md) | Katalog, seviye künyeleri ve açılan tezlerin yıl klasörleri |
+| [workflows/](workflows/TEZ.md) | Aşamalar, görüşme, dosya devri ve onaylar |
+| [docs/](docs/ROLLER.md) | Ajan rolleri, araştırma ve Word standartları |
+| [sablonlar/](sablonlar/TEZ-DOSYALARI.md) | Araştırma kayıtları, biçim profili ve Word girdisi |
+| [Referans analizi](docs/REFERANS-ANALIZI.md) | ANEW arşivinin analizi ve tez sürecine uyarlaması |
+
+```text
+python -m thesiscreator katalog
+python -m thesiscreator ara "Okul aidiyeti" --etiket "liseye geçiş" --bolum "Eğitim Bilimleri"
+python -m thesiscreator --help
+```
+
+`yeni` ile açılan çalışma `tezler/<seviye>/<yıl>/<tez-kimliği>` altında yaşar. `durum` sıradaki aşamayı gösterir. `aday` düzenlenebilir Word dosyası hazırlar. Aşamalar için `onayla` kullanılır. `teslim` onaylanan Word adayının aynısını `cikti/tez.docx` olarak kopyalar.
+
+Yıl klasörleri ve içerikleri Git dışında tutulur. Başka bir bilgisayara geçerken tez klasörlerini erişimi kontrollü bir yedekten geri yükleyin.

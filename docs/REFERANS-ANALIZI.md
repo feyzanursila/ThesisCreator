@@ -1,0 +1,23 @@
+# ANEW referansının analizi
+
+İnceleme kullanıcının sağladığı `anewshowcase1-main.zip` arşivındaki ANEW v1.16 sürümüne dayanır. Kök dosya arşivin henüz bir projeye uyarlanmadığını belirtiyor. CI yapılandırması, proje komutları tanımlanana kadar uygulama kontrollerini atlıyor. İnceleme, bu tasarımın kayıtlarını ve araçlarını ele alıyor. Arşivdeki betikler çalıştırılmadı.
+
+| Arşivdeki kanıt | Referansın davranışı | Tez sürecine uyarlama |
+| --- | --- | --- |
+| `AGENTS.md`, `docs/architecture.md` | Kısa giriş dosyası, ayrıntılar için tek kaynak, kararları oturumlar arasında saklayan belgeler. | Ana künye, seviye/yıl ve ilgili tez. Sıradaki aşamayı `durum` seçer. |
+| `workflows/segments.md`, `docs/roles/` | Analiz, plan, üretim, bağımsız inceleme ve doğrulama ayrı sorumluluklardır. Giriş koşulu, devir ve durma noktası kaydedilir. | Konu, protokol, kanıt, inceleme ve teslim. Altı uzman rolü ve insan onayı. |
+| `prompts/clarify.md`, `prompts/spec.md` | Etkili sorular önce gelir. Her seçenek ve bulguya gerekçeli öneri eklenir. | Kademeli görüşme, konu karşılaştırması ve engel başına çözüm seçenekleri. |
+| `specs/TEMPLATE.md`, `specs/plans/TEMPLATE.md`, `ANEW-0008` | Niyet, plan ve test edilebilir kriterler ayrı eserlerdir. Akış ve hata durumları kriterlere yansır. | Kapsam ile protokol ayrı onaylanır. Yakın konu, kanıt eksikliği, disiplin ve biçim durumları tanımlıdır. |
+| `docs/roles/README.md`, `workflows/segments.md` | Lite üretim rollerini birleştirebilir. Strict rolleri oturumlara ayırır. Bağımsız inceleme iki durumda da gerekir. | Rehberli ve ayrı oturumlu akış aynı kontrolleri kullanır. Hakem ve doğrulayıcı üreticiden ayrılır. |
+| `prompts/review.md`, `prompts/verify.md` | Hakem bulguları kanıtla yazar, QA kanıtı kriterle eşler. İnsan bulguları değerlendirir ve son kararı verir. | İddia–kanıt matrisi, bulgu kararı, yeniden inceleme ve doğrulama. İncelenen Word adayının özeti saklanır. |
+| `scripts/check`, `doctor`, `selftest`, CI, `ANEW-0007`, `ANEW-0009` | Tek denetim komutu, hızlı ve tam profiller, öz denetim, izole test. | Aynı tam `check` yerel ortamda ve CI'da. Hızlı profil katalog ve aşama testlerini çalıştırır. |
+| `workflows/change-request.md`, `prompts/recovery/` | Etkiye göre değişiklik sınıflandırılır. Sapma, belirsizlik, kanıtsız bulgu ve tekrar eden sorun için kurtarma adımı vardır. | Etkilenen en erken aşama açılır, karar geçmişi korunur ve engel için ikinci yol sunulur. |
+| `ANEW-0004`, `ANEW-0006`, `docs/security.md` | Yazılı kural, betik denetimi ve araç engeli ayrı düzeylerdir. Büyük ve özel kanıtın konumu kaydedilir. | Dosya özetleri ve aşama sırası denetlenir. Bilimsel doğruluk ve onay kimliği insan değerlendirmesinde kalır. Araştırma Git dışında durur. |
+| `adapters/codex/`, `ANEW-0001`, `ANEW-0010` | Araç entegrasyonu ince bir bağlantı katmanıdır. İş kuralları ve karar gerekçeleri merkezî kalır. | Üç beceri ana akışa işaret eder. Aynı yol becerisiz sohbetten ve komut satırından işler. |
+| `workflows/bootstrap.md`, `docs/conventions.md` | İlk görüşmede sohbet ve belge dilleri ayrı seçilir. Önce proje incelenir, bilinen bilgiler tekrar sorulmaz. Yeni oturumla belge yeterliliği sınanır. | Türkçe rehberlik, tez başına tez dili ve bölüm seçimi, var olan bağlamı künye ve kayıt dosyalarından geri kazanma. |
+| `workflows/incident.md`, `workflows/bug-fix.md`, `workflows/refactor.md` | Sorunu önce sınırlar, sonra en küçük tekrarını bulur. Düzeltme ve korunacak davranışlar ayrı kanıtlanır. Olay sonrası öğrenim kalıcı kontrole döner. | Eksik izin veya kanıtta etkilenen işi durdurma, analiz tekrarını daraltma, etkilenmeyen protokolü koruma ve gerekçeli onay geçmişi. |
+| `docs/git.md`, `.github/pull_request_template.md`, `docs/decisions/` | Değişiklik gerekçesi, doğrulama kanıtı ve teslim kararı sürümle ilişkilendirilir. Dal korumasının GitHub'da ayrı ayarlanması gerekir. | İş akışı ve testler sürümlenir. Özel tezler yerel kalır, tez teslimi onaylı dosya özetiyle ilişkilendirilir. |
+
+Katalog, ANEW'deki mükerrer iş taramasını uyarlıyor. Dilsel yakınlık bir uyarıdır. Araştırma boşluğunu hakem ve literatür doğrular. Öğrenci gerekçeli istisnayla aynı konuda yeni tez açabilir. Aşama onayı dosya sürümünü gösterir. Etik yetki, akademik doğruluk ve kurumun Word koşulları ayrıca insan kontrolü gerektirir.
+
+ANEW, çok dilli ekipler ve uzun CI akışları için geniş araç desteği ve süreç kalıntısı ölçümü sunuyor. Tez aracı yerel ve kısa süreli testleri geçici dizinlerde çalıştırır. Kapsamlı platform ölçümleri, çoklu editör uyarlaması ve GitHub inceleme mekanizması yerine tez aşamalarının tutarlılığına ve Word tesliminin izlenebilirliğine odaklanır.

@@ -1,0 +1,117 @@
+{
+  "kapak": {
+    "kurum": "[Üniversite ve fakülte veya enstitü]",
+    "program": "[Bölüm ve program]",
+    "baslik": "Tez Yazım Şablonu",
+    "tez_turu": "[Tez türü]",
+    "yazar": "[Ad Soyad]",
+    "danisman": "[Ad Soyad]",
+    "yer_yil": "[Şehir ve yıl]"
+  },
+  "on_bolumler": [
+    {
+      "baslik": "Öz",
+      "bloklar": [
+        {
+          "tur": "paragraf",
+          "metin": "[Araştırmanın amacını, yöntemini, başlıca bulgularını ve sonucunu bir paragrafta özetleyin.]"
+        },
+        {
+          "tur": "paragraf",
+          "metin": "Anahtar kelimeler [Kurumun istediği sayıda anahtar kelimeyi ekleyin.]"
+        }
+      ]
+    },
+    {
+      "baslik": "Abstract",
+      "bloklar": [
+        {
+          "tur": "paragraf",
+          "metin": "[Summarize the purpose, method, findings, and conclusion in the required length.]"
+        },
+        {
+          "tur": "paragraf",
+          "metin": "Keywords [Add the keywords required by your institution.]"
+        }
+      ]
+    }
+  ],
+  "bolumler": [
+    {
+      "baslik": "1 Giriş",
+      "bloklar": [
+        {
+          "tur": "paragraf",
+          "metin": "[Problemi, araştırma sorusunu, kapsamı ve çalışmanın katkısını açıklayın.]"
+        },
+        {
+          "tur": "altbaslik",
+          "duzey": 2,
+          "metin": "1.1 Araştırma sorusu"
+        },
+        {
+          "tur": "paragraf",
+          "metin": "[Soruyu seçilen yöntemle incelenebilecek bir kapsamda yazın.]"
+        }
+      ]
+    },
+    {
+      "baslik": "2 Literatür ve yöntem",
+      "bloklar": [
+        {
+          "tur": "paragraf",
+          "metin": "[Literatürü tematik olarak karşılaştırın ve araştırma tasarımını gerekçelendirin.]"
+        },
+        {
+          "tur": "tablo",
+          "baslik": "Araştırma tasarımının bileşenleri",
+          "sutunlar": [
+            "Bileşen",
+            "Açıklama"
+          ],
+          "satirlar": [
+            [
+              "Tasarım",
+              "[Araştırma desenini belirtin.]"
+            ],
+            [
+              "Veri veya korpus",
+              "[Kaynağını ve seçim ölçütünü belirtin.]"
+            ],
+            [
+              "Çözümleme",
+              "[Analiz adımlarını ve sınırlılıkları belirtin.]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "baslik": "3 Bulgular ve tartışma",
+      "bloklar": [
+        {
+          "tur": "paragraf",
+          "metin": "[Onaylı analizden elde edilen bulguları sunun ve literatürle ilişkilendirin.]"
+        }
+      ]
+    },
+    {
+      "baslik": "4 Sonuç",
+      "bloklar": [
+        {
+          "tur": "paragraf",
+          "metin": "[Araştırma sorusunu yanıtlayın ve sonuçların hangi koşullarda geçerli olduğunu belirtin.]"
+        }
+      ]
+    },
+    {
+      "baslik": "Kaynakça",
+      "bloklar": [
+        {
+          "tur": "kaynak",
+          "metin": "[Doğrulanmış kaynakları kurumun atıf düzenine göre yazın.]"
+        }
+      ]
+    }
+  ]
+}
