@@ -26,11 +26,14 @@ def parser():
     create.add_argument("--etiket", action="append", default=[])
     create.add_argument("--benzer", action="append", default=[])
     create.add_argument("--gerekce", default="")
+    create.add_argument("--yayinlanmis-veri", action="store_true",
+                        help="Yayımlanmış oranlar için kanıta bağlı Word akışını kullan")
     for name, description in {
         "durum": "Onayları, değişen dosyaları ve sıradaki aşamayı göster",
         "onayla": "Öğrenci kararını ve onaylanan dosya sürümlerini kaydet",
         "gerial": "Seçilen ve sonraki aşamaları gerekçeyle yeniden aç",
         "aday": "Tez JSON girdisinden incelenecek Word dosyası oluştur",
+        "aday-kontrol": "Word adayını kaynağıyla karşılaştır ve farkları bildir",
         "teslim": "Onaylanan adayın aynısını çıktı klasörüne kopyala",
     }.items():
         stage = commands.add_parser(name, help=description)
@@ -51,10 +54,10 @@ def parser():
     return cli
 
 
-def build_candidate(path, replace):
+def build_candidate(path, replace, root=None):
     from .word import build_word
 
-    with thesis.archive_lock(thesis.ARCHIVE):
+    with thesis.archive_lock(thesis.ARCHIVE if root is None else root):
         state = thesis.state_at(path)
         thesis.require_unchanged(path, state)
         if thesis.next_gate(state) != "inceleme":
@@ -62,7 +65,15 @@ def build_candidate(path, replace):
         output = path / "tez-aday.docx"
         if output.exists() and not replace:
             raise thesis.ThesisError("Aday zaten var. Düzenlemeleri koruyun veya açıkça --yenile kullanın.")
-        build_word(thesis.read_json(path / "tez.json"), thesis.read_json(path / "bicim.json"), output, path)
+        data = thesis.read_json(path / "tez.json")
+        profile = thesis.read_json(path / "bicim.json")
+        if thesis.uses_published_evidence(path):
+            from .published import compose, read_evidence
+
+            data, warnings = compose(data, read_evidence(path))
+            for warning in warnings:
+                print(f"UYARI | {warning}")
+        build_word(data, profile, output, path)
     print(output)
 
 
@@ -114,7 +125,7 @@ def main():
         if args.command == "yeni":
             print(thesis.create_thesis(args.seviye, args.yil, args.baslik, args.bolum, args.etiket,
                                        args.benzer, args.gerekce, institution=args.kurum,
-                                       language=args.dil, summary=args.ozet))
+                                       language=args.dil, summary=args.ozet, published=args.yayinlanmis_veri))
             return 0
         if args.command == "sablon":
             from .word import build_word
@@ -146,6 +157,23 @@ def main():
             print(f"Aşama yeniden açıldı: {args.asama}")
         elif args.command == "aday":
             build_candidate(path, args.yenile)
+        elif args.command == "aday-kontrol":
+            from .candidate import audit_candidate
+
+            state = thesis.state_at(path)
+            thesis.require_unchanged(path, {"onaylar": [
+                approval for approval in state["onaylar"]
+                if approval["asama"] in {"konu", "protokol", "kanit"}
+            ]})
+            checksum, findings, warnings = audit_candidate(path)
+            print(f"Aday SHA-256 {checksum}")
+            for warning in warnings:
+                print(f"UYARI | {warning}")
+            for finding in findings:
+                print(f"FARK | {finding.message()}")
+            if not findings:
+                print("Word içeriği kaynak girdilerle eşleşiyor.")
+            return int(bool(findings))
         elif args.command == "teslim":
             print(thesis.deliver(path))
     except (OSError, ValueError, ImportError) as error:

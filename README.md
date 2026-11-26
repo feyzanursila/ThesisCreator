@@ -20,6 +20,7 @@ Codex'te bu klasörü açın ve **“$tez-baslat. Alanımı ve ilgi alanlarımı
 Projeyi VS Code'da [ThesisCreator.code-workspace](ThesisCreator.code-workspace) ile açın. Komut paletinde **Tasks: Run Task** seçeneğinden şu görevleri çalıştırabilirsiniz:
 
 - **ThesisCreator: Testleri çalıştır** tam çalışma alanı kontrolünü başlatır.
+- **ThesisCreator: Word adayını kontrol et** belirtilen tez klasöründeki Word adayını kaynak dosyalarıyla karşılaştırır.
 - **ThesisCreator: GitHub main dalına gönder** yerel `main` dalında değişiklikler commit edilmişse tam testleri çalıştırır ve test edilen commit'i `origin/main` dalına gönderir.
 
 Görevler için `python` (3.11+) ve `git` komutlarının VS Code ortamında kullanılabilir olması gerekir. Gönderme görevi Git'in mevcut GitHub oturumunu kullanır.
@@ -37,9 +38,12 @@ Görevler için `python` (3.11+) ve `git` komutlarının VS Code ortamında kull
 ```text
 python -m thesiscreator katalog
 python -m thesiscreator ara "Okul aidiyeti" --etiket "liseye geçiş" --bolum "Eğitim Bilimleri"
+python -m thesiscreator aday-kontrol "tez-yolu"
 python -m thesiscreator --help
 ```
 
 `yeni` ile açılan çalışma `tezler/<seviye>/<yıl>/<tez-kimliği>` altında yaşar. `durum` sıradaki aşamayı gösterir. `aday` düzenlenebilir Word dosyası hazırlar. Aşamalar için `onayla` kullanılır. `teslim` onaylanan Word adayının aynısını `cikti/tez.docx` olarak kopyalar.
+
+`aday-kontrol` Word dosyasını yazmadan metin, tablo, bağlantı ve görsel farklarını gösterir. Yayımlanmış oranlarla dönem karşılaştırması için `yeni --yayinlanmis-veri` kullanın. Bu akışta Word, onaylı kanıttan dönem sonuçlarını, hesap eklerini ve metne bağlanan sayısal iddiaları üretir. İnceleme ve teslim doğrulaması aynı adayın dosya özetine bağlanır. [Yayımlanmış veri iş akışı](workflows/TEZ.md#yayımlanmış-oranlarla-dönem-karşılaştırması)
 
 Yıl klasörleri ve içerikleri Git dışında tutulur. Başka bir bilgisayara geçerken tez klasörlerini erişimi kontrollü bir yedekten geri yükleyin.

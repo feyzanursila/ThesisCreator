@@ -20,6 +20,16 @@
         "problemMatcher": []
       },
       {
+        "label": "ThesisCreator: Word adayını kontrol et",
+        "type": "process",
+        "command": "python",
+        "args": ["-m", "thesiscreator", "aday-kontrol", "${input:tezKlasoru}"],
+        "options": {
+          "cwd": "${workspaceFolder:ThesisCreator}"
+        },
+        "problemMatcher": []
+      },
+      {
         "label": "ThesisCreator: GitHub main dalına gönder",
         "type": "process",
         "command": "python",
@@ -28,6 +38,13 @@
           "cwd": "${workspaceFolder:ThesisCreator}"
         },
         "problemMatcher": []
+      }
+    ],
+    "inputs": [
+      {
+        "id": "tezKlasoru",
+        "type": "promptString",
+        "description": "Aday Word dosyasının bulunduğu tez klasörünün yolu"
       }
     ]
   }
