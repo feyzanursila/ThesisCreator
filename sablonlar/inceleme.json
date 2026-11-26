@@ -1,0 +1,16 @@
+{
+  "surum": 1,
+  "hakem": "",
+  "aday_sha256": "",
+  "olcutler": {
+    "donem_tutarliligi": {"sonuc": "", "konum": "", "kanit": ""},
+    "hesap_izi": {"sonuc": "", "konum": "", "kanit": ""},
+    "grup_secimi": {"sonuc": "", "konum": "", "kanit": ""},
+    "literatur_katkisi": {"sonuc": "", "konum": "", "kanit": ""},
+    "soru_ve_gosterge": {"sonuc": "", "konum": "", "kanit": ""},
+    "tablo_ve_sekil_notlari": {"sonuc": "", "konum": "", "kanit": ""},
+    "kaynak_kunyeleri_ve_sekil_etiketleri": {"sonuc": "", "konum": "", "kanit": ""}
+  },
+  "acik_ciddi_bulgular": [],
+  "sayisal_uyari_kararlari": {}
+}

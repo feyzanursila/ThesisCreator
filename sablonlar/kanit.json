@@ -1,0 +1,21 @@
+{
+  "surum": 2,
+  "arastirma_sorusu": "",
+  "analiz_id": "",
+  "ana_yillar": [],
+  "ayri_bultenler": [],
+  "grup_secimi": {
+    "gerekce": "",
+    "sinir": "",
+    "kaynak_idleri": []
+  },
+  "literatur_katkisi": {
+    "kaynak_id": "",
+    "onceki_calisma": "",
+    "eklenen": ""
+  },
+  "gostergeler": [],
+  "oranlar": [],
+  "farklar": [],
+  "sayisal_iddialar": []
+}

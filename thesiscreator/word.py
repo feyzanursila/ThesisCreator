@@ -1,8 +1,10 @@
+from io import BytesIO
 from pathlib import Path
 
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -144,6 +146,21 @@ class ContentWriter:
         self.folder = folder.resolve()
         self.profile = profile
 
+    def run(self, paragraph, value):
+        if isinstance(value, str):
+            return paragraph.add_run(value)
+        run = paragraph.add_run(value["metin"])
+        run.italic = value.get("italik", False)
+        run.bold = value.get("kalin", False)
+        if url := value.get("url"):
+            hyperlink = OxmlElement("w:hyperlink")
+            hyperlink.set(qn("r:id"), paragraph.part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True))
+            run.font.color.rgb = RGBColor.from_string("1F4E79")
+            run.underline = True
+            hyperlink.append(run._r)
+            paragraph._p.append(hyperlink)
+        return run
+
     def caption(self, label, sequence, title):
         paragraph = self.document.add_paragraph(style="Caption")
         paragraph.add_run(self.profile["etiketler"][label] + " ")
@@ -169,16 +186,31 @@ class ContentWriter:
                 fmt.space_before = Pt(3)
                 fmt.space_after = Pt(3)
                 fmt.line_spacing = 1.15
-                run = paragraph.add_run(value)
+                if block.get("not") and index == len(rows):
+                    fmt.keep_with_next = True
+                run = self.run(paragraph, value)
                 run.bold = index == 0
                 run.font.size = Pt(max(9, self.profile["govde_pt"] - 1))
+        self.note(block)
+
+    def note(self, block):
+        if fragments := block.get("not"):
+            note = self.document.add_paragraph()
+            note.paragraph_format.first_line_indent = Cm(0)
+            note.paragraph_format.keep_together = True
+            for fragment in fragments:
+                self.run(note, fragment)
 
     def figure(self, block):
-        image = (self.folder / block["dosya"]).resolve()
-        if not image.is_relative_to(self.folder) or not image.is_file():
-            raise ThesisError("Şekil dosyası tez klasöründeki yerel bir dosya olmalıdır.")
+        if "png" in block:
+            image = BytesIO(block["png"])
+        else:
+            path = (self.folder / block["dosya"]).resolve()
+            if not path.is_relative_to(self.folder) or not path.is_file():
+                raise ThesisError("Şekil dosyası tez klasöründeki yerel bir dosya olmalıdır.")
+            image = str(path)
         available = 21 - self.profile["kenar_cm"]["sol"] - self.profile["kenar_cm"]["sag"]
-        width = block.get("genislik_cm", min(12, available))
+        width = block.get("genislik_cm", min(15 if "png" in block else 12, available))
         if not 0 < width <= available:
             raise ThesisError("Şekil genişliği sayfanın metin alanına sığmalıdır.")
         alt = block["alternatif_metin"]
@@ -188,10 +220,13 @@ class ContentWriter:
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.first_line_indent = Cm(0)
         p.paragraph_format.keep_with_next = True
-        picture = p.add_run().add_picture(str(image), width=Cm(width))
+        if "png" in block:
+            p.paragraph_format.space_before = Pt(6)
+        picture = p.add_run().add_picture(image, width=Cm(width))
         picture._inline.docPr.set("descr", alt)
         caption = self.caption("sekil", "ThesisFigure", block["baslik"])
-        caption.paragraph_format.keep_with_next = False
+        caption.paragraph_format.keep_with_next = bool(block.get("not"))
+        self.note(block)
 
     def section(self, item, new_page):
         heading = self.document.add_heading(item["baslik"], level=1)
@@ -204,11 +239,11 @@ class ContentWriter:
                     p.add_run(block["metin"])
                 else:
                     for fragment in block["parcalar"]:
-                        run = p.add_run(fragment["metin"])
-                        run.italic = fragment.get("italik", False)
-                        run.bold = fragment.get("kalin", False)
+                        self.run(p, fragment)
             elif kind == "altbaslik" and block.get("duzey") in {2, 3}:
-                self.document.add_heading(block["metin"], block["duzey"])
+                heading = self.document.add_heading(block["metin"], block["duzey"])
+                if block.get("yeni_sayfa"):
+                    heading.paragraph_format.page_break_before = True
             elif kind == "tablo":
                 self.table(block)
             elif kind == "sekil":
@@ -217,7 +252,7 @@ class ContentWriter:
                 raise ThesisError(f"Desteklenmeyen blok veya başlık düzeyi: {kind}")
 
 
-def build_word(data, profile, destination, folder):
+def build_document(data, profile, folder):
     try:
         if len(profile["baslik_pt"]) != 3 or not data["bolumler"]:
             raise ThesisError("Üç başlık boyutu ve en az bir ana bölüm tanımlayın.")
@@ -248,9 +283,14 @@ def build_word(data, profile, destination, folder):
             update = OxmlElement("w:updateFields")
             settings.insert_element_before(update, "w:compat", "w:rsids", "w:themeFontLang")
         update.set(qn("w:val"), "true")
-        with atomic_target(destination) as temp:
-            document.save(temp)
+        return document
     except (AttributeError, KeyError, TypeError, ValueError) as error:
         if isinstance(error, ThesisError):
             raise
         raise ThesisError(f"Word girdisini ve biçim profilini kontrol edin: {error}") from error
+
+
+def build_word(data, profile, destination, folder):
+    document = build_document(data, profile, folder)
+    with atomic_target(destination) as temp:
+        document.save(temp)

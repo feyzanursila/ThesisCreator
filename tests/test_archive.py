@@ -41,7 +41,7 @@ class ArchiveTests(unittest.TestCase):
         self.assertTrue((path.parent / "KUNYE.md").is_file())
         entry = archive.catalogue(self.root)[0]
         self.assertEqual(entry.key, "lisans/2025/tez-okul-aidiyeti")
-        self.assertEqual(archive.thesis_path(path, self.root), path)
+        self.assertEqual(archive.thesis_path(path, self.root), path.resolve())
         self.assertEqual(archive.next_gate(archive.state_at(path)), "konu")
         self.assertFalse((path / "tez.json").exists())
 

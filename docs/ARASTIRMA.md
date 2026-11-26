@@ -17,3 +17,9 @@
 Veri toplama gerekiyorsa pilot, sorumlu, veri sözlüğü, erişim, onam, anonimleştirme, saklama süresi ve gerekli etik/kurumsal izin kayda girer. Yetkili kararını veya katılımcı onamını varsayma. Ham ve kişisel verileri izinli ortamda sakla. Çalışma alanında erişimi kontrollü referans veya anonim özet kullan.
 
 Veri, kaynak, analiz ve metnin sürümlerini kaydet. Sayı veya tabloyu üreten adım, komut ve girdi yeniden bulunabilir olmalı. Protokol sapmalarının tarih ve nedenini yaz. Planlanan, pilot ve gözlenen sonuçları birbirinden ayır.
+
+### Yayımlanmış oranların doğrulanması
+
+Her oranı asıl yayının ilgili satırından doğrula. Dönemi, gösterge tanımını, paydayı, birimi ve kullanılan sütunu birlikte kontrol et. Bülten özeti ile ayrıntılı tablo farklı referans süreleri kullanıyorsa araştırma sorusuna uyan satırı esas al. İki grubun yıllık farklarını ve bu farkın dönem içinde nasıl değiştiğini, yayımlanmış değerlerden yeniden hesapla. Kaynak tanımı ya da kitle kapsamı belirsiz kalırsa belirsizliği ve karşılaştırma kararını `analiz.md` dosyasına yaz.
+
+Dil düzenlemesinden sonra sonucu, sayısal değeri, atfı ve yorumun sınırını tekrar kontrol et. Ölçülen olguyu doğrudan adlandır ve açıklamayı somut bulguya bağla. Kurumun yazım ve yapay zekâ kullanımına ilişkin beyan kurallarını uygula.

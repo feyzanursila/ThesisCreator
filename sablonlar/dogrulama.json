@@ -1,0 +1,15 @@
+{
+  "surum": 1,
+  "dogrulayici": "",
+  "aday_sha256": "",
+  "kilavuz": {"kaynak": "", "surum": "", "konum": ""},
+  "sayfa_sayisi": null,
+  "incelenen_sayfalar": [],
+  "olcutler": {
+    "kurum_bicimi": {"sonuc": "", "dayanak": "", "konum": "", "kanit": ""},
+    "word_alanlari": {"sonuc": "", "dayanak": "", "konum": "", "kanit": ""},
+    "sayfa_duzeni": {"sonuc": "", "dayanak": "", "konum": "", "kanit": ""},
+    "kaynaklar_ve_ekler": {"sonuc": "", "dayanak": "", "konum": "", "kanit": ""}
+  },
+  "acik_bulgular": []
+}
