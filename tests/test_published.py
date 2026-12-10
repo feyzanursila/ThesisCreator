@@ -215,6 +215,41 @@ class PublishedWorkflowTests(unittest.TestCase):
                     self.approve("kanit")
                 self.assertEqual(archive.next_gate(archive.state_at(self.path)), "kanit")
 
+    def test_structured_source_rejects_period_mismatch_and_reused_cell(self):
+        for indicator in self.evidence["gostergeler"][:2]:
+            indicator["referans_suresi"] = "Son üç ay"
+        for rate in self.evidence["oranlar"]:
+            if rate["gosterge_id"] in {"toplam", "kadin"}:
+                rate.pop("konum")
+                rate["kaynak_konumu"] = {"tablo": "Tablo 18.1", "satir": "Son üç ay içinde",
+                                         "sutun": f"{rate['yil']} {rate['gosterge_id']}",
+                                         "referans_suresi": "Son üç ay"}
+        first, second = (rate["kaynak_konumu"] for rate in self.evidence["oranlar"][:2])
+        first["referans_suresi"] = "Genel kullanım"
+        archive.write_json(self.path / "kanit.json", self.evidence)
+        with self.assertRaisesRegex(archive.ThesisError, "referans süresi"):
+            self.approve("kanit")
+        first["referans_suresi"] = "Son üç ay"
+        distinct_column = second["sutun"]
+        second["sutun"] = first["sutun"]
+        archive.write_json(self.path / "kanit.json", self.evidence)
+        with self.assertRaisesRegex(archive.ThesisError, "Aynı kaynak hücresi"):
+            self.approve("kanit")
+        second["sutun"] = distinct_column
+        first.update(yil=2025, yayimlanan_deger="60.00")
+        archive.write_json(self.path / "kanit.json", self.evidence)
+        with self.assertRaisesRegex(archive.ThesisError, "hücresindeki yılla"):
+            self.approve("kanit")
+        first.update(yil=2024, yayimlanan_deger="61,0")
+        archive.write_json(self.path / "kanit.json", self.evidence)
+        with self.assertRaisesRegex(archive.ThesisError, "kaydedilen değerle"):
+            self.approve("kanit")
+        first["yayimlanan_deger"] = "60.00"
+        candidate = self.prepare_candidate()
+        build_candidate(self.path, False, root=self.root)
+        self.assertTrue(any("Tablo 18.1 / Son üç ay içinde / 2024 toplam (Son üç ay)" == cell.text
+                            for table in Document(candidate).tables for row in table.rows for cell in row.cells))
+
     def test_candidate_separates_years_and_contains_all_inputs_and_calculations(self):
         candidate = self.prepare_candidate()
         self.assertIn("kanit.json", archive.state_at(self.path)["onaylar"][2]["dosyalar"])

@@ -133,6 +133,7 @@ def read_evidence(path):
 
     indicators = {}
     definitions = {}
+    reference_periods = {}
     indicator_names = set()
     for item in rows(raw, "gostergeler"):
         key = required(item, "id", "gostergeler")
@@ -141,11 +142,14 @@ def read_evidence(path):
             raise ThesisError(f"Yinelenen gösterge ({key}).")
         indicators[key] = name
         indicator_names.add(name)
+        if "referans_suresi" in item:
+            reference_periods[key] = required(item, "referans_suresi", f"gostergeler.{key}")
         if version == 2:
             definitions[key] = tuple(required(item, field, f"gostergeler.{key}") for field in ("tanim", "payda"))
 
     expected = {(y, key) for y in [*main, *separate] for key in indicators}
     rates = {}
+    used_cells = set()
     for item in rows(raw, "oranlar"):
         y = year(item.get("yil"))
         key = (y, required(item, "gosterge_id", "oranlar"))
@@ -158,8 +162,31 @@ def read_evidence(path):
         if not 0 <= value <= 100:
             raise ThesisError(f"{key[0]} {key[1]} oranı 0–100 aralığında olmalıdır.")
         source = item.get("kaynak_id")
-        source_link(sources, source)
-        rates[key] = Rate(value, source, required(item, "konum", "oranlar"))
+        url = source_link(sources, source)["url"]
+        period = reference_periods.get(key[1])
+        if period or "kaynak_konumu" in item:
+            field = f"oranlar.{y}.{key[1]}.kaynak_konumu"
+            cell = record(item.get("kaynak_konumu"), field)
+            parts = tuple(required(cell, name, field) for name in ("tablo", "satir", "sutun"))
+            source_period = required(cell, "referans_suresi", field)
+            if period is None or period.casefold() != source_period.casefold():
+                raise ThesisError(f"{y} {key[1]} göstergesinin referans süresi kaynak satırıyla eşleşmiyor.")
+            if "yil" in cell and year(cell["yil"]) != y:
+                raise ThesisError(f"{y} {key[1]} oranının yılı kaynak hücresindeki yılla eşleşmiyor.")
+            if "yayimlanan_deger" in cell:
+                published = required(cell, "yayimlanan_deger", field)
+                if not re.fullmatch(r"[0-9]{1,3}(?:[,.][0-9]{1,6})?", published):
+                    raise ThesisError(f"{field}.yayimlanan_deger ondalık metin olmalıdır.")
+                if Decimal(published.replace(",", ".")) != value:
+                    raise ThesisError(f"{y} {key[1]} oranı kaynak hücresinde kaydedilen değerle eşleşmiyor.")
+            coordinate = (url, *[" ".join(part.casefold().split()) for part in parts])
+            if coordinate in used_cells:
+                raise ThesisError(f"Aynı kaynak hücresi birden fazla orana bağlanmış ({y}, {key[1]}).")
+            used_cells.add(coordinate)
+            location = f"{' / '.join(parts)} ({source_period})"
+        else:
+            location = required(item, "konum", "oranlar")
+        rates[key] = Rate(value, source, location)
     if missing := expected - rates.keys():
         labels = ", ".join(f"{y} {key}" for y, key in sorted(missing))
         raise ThesisError(f"kanit.json içinde eksik oran var ({labels}).")

@@ -60,6 +60,20 @@ iddia_id	bolum	iddia	kaynak_veya_analiz_id	konum	destek_siniri	durum
 {"yil": 2024, "gosterge_id": "grup-a", "deger": "73,7", "kaynak_id": "K01", "konum": "Tablo 2, üçüncü satır"}
 ```
 
+Çok sütunlu tablolar ve birden fazla kullanım dönemi için göstergeye `referans_suresi`, oranlarına `konum` yerine `kaynak_konumu` ekle. Aynı tabloda birden fazla yıl varsa sütun adında yılı da belirt.
+
+```json
+{"id": "grup-a", "ad": "Grup A kullanım oranı", "tanim": "Dönemde kullanan bireylerin oranı", "payda": "Grup A’daki tüm bireyler", "referans_suresi": "Son üç ay"}
+```
+
+```json
+{"yil": 2024, "gosterge_id": "grup-a", "deger": "73,7", "kaynak_id": "K01", "kaynak_konumu": {"tablo": "Tablo 2", "satir": "Son üç ay içinde", "sutun": "2024 Grup A", "referans_suresi": "Son üç ay"}}
+```
+
+`kanit-kontrol` kayıtlı sürelerin eşleşmesini ve her kaynak hücresinin tek bir orana bağlanmasını denetler. Değeri ve satır bilgisini asıl yayından doğrula.
+
+Kaynağı okurken `kaynak_konumu` içine isteğe bağlı `yil` ve `yayimlanan_deger` alanlarını da kaydet. Denetim, bu alanları analize girilen yıl ve değerle karşılaştırır. `73,7` ile `73.70` aynı değeri belirtir. Kaynak hücresindeki değeri yayından doğrudan aktar. Bu kontrol iki kayıt arasındaki uyuşmazlığı yakalar.
+
 ```json
 {"ad": "Grup farkı", "eksilen": "grup-a", "cikan": "grup-b"}
 ```
