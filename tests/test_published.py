@@ -343,6 +343,16 @@ class PublishedWorkflowTests(unittest.TestCase):
         build_candidate(self.path, False, root=self.root)
         self.assertTrue(candidate.is_file())
 
+    def test_review_rejects_body_text_formatted_as_contents(self):
+        candidate = self.prepare_candidate()
+        build_candidate(self.path, False, root=self.root)
+        document = Document(candidate)
+        document.add_paragraph("Ayrı dönemin oranı ana karşılaştırmaya eklendi.", style="TOC 1")
+        document.save(candidate)
+        archive.write_json(self.path / "inceleme.json", self.review_candidate(candidate))
+        with self.assertRaisesRegex(archive.ThesisError, "Ayrı dönemin oranı"):
+            self.approve("inceleme")
+
     def test_review_rejects_extra_period_text_in_split_cover_title(self):
         candidate = self.prepare_candidate()
         build_candidate(self.path, False, root=self.root)

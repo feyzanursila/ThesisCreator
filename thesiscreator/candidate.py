@@ -110,9 +110,10 @@ def graphics_in(element, document):
         yield summary, tuple(images), text
 
 
-def body_items(document, sections, contents_label):
+def body_items(document, sections, contents_label, main_heading):
     location = "Kapak"
     caption = None
+    in_main = False
     for element in body_elements(document.element.body):
         if element.tag == qn("w:tbl"):
             table = Table(element, document)
@@ -126,10 +127,12 @@ def body_items(document, sections, contents_label):
             continue
 
         p = Paragraph(element, document)
-        if p.style.name == "TOC Heading" or re.fullmatch(r"TOC \d+", p.style.name) or has_toc(element):
-            continue
         text = paragraph_data(p)
-        if text and text != contents_label:
+        if text == main_heading and p.style.name.startswith("Heading "):
+            in_main = True
+        if not in_main and (p.style.name == "TOC Heading" or re.fullmatch(r"TOC \d+", p.style.name) or has_toc(element)):
+            continue
+        if text and (in_main or text != contents_label):
             if text in sections or p.style.name.startswith("Heading "):
                 location = text
             if p.style.name == "Caption":
@@ -200,8 +203,9 @@ def audit_candidate(path):
     sections = {plain(section["baslik"]) for section in data["on_bolumler"] + data["bolumler"]}
     label = plain(profile["etiketler"]["icindekiler"])
     title = plain(data["kapak"]["baslik"])
-    _, expected = after_cover(list(body_items(reference, sections, label)), title)
-    cover, actual = after_cover(list(body_items(candidate, sections, label)), title)
+    main_heading = plain(data["bolumler"][0]["baslik"])
+    _, expected = after_cover(list(body_items(reference, sections, label, main_heading)), title)
+    cover, actual = after_cover(list(body_items(candidate, sections, label, main_heading)), title)
     findings = []
     if cover is None:
         findings.append(Finding("Kapak", short(title), "başlık eksik veya değişmiş"))
