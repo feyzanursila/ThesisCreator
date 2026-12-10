@@ -140,24 +140,21 @@ def body_items(document, sections, contents_label):
 
 
 def after_cover(items, title):
-    last = -1
+    body = [item for item in items if item.location != "Kapak"]
     for index, item in enumerate(items):
         if item.location != "Kapak":
             break
-        if item.kind == "metin":
-            text = item.key[1]
-            if text == title:
-                last = index
+        title_parts = []
+        for part in items[index:index + 3]:
+            if part.location != "Kapak" or part.kind != "metin":
                 break
-            if title.startswith(text + " "):
-                combined = " ".join(x.key[1] for x in items[index:index + 3]
-                                    if x.kind == "metin" and x.location == "Kapak")
-                if combined.startswith(title):
-                    last = index
-                    break
-    if last < 0:
-        return None, [item for item in items if item.location != "Kapak"]
-    return items[last], [item for item in items[last + 1:] if item.location != "Kapak"]
+            title_parts.append(part.key[1])
+            combined = " ".join(title_parts)
+            if combined == title:
+                return item, body
+            if not title.startswith(combined + " "):
+                break
+    return None, body
 
 
 def difference(expected, actual):

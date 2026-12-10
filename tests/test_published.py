@@ -343,6 +343,25 @@ class PublishedWorkflowTests(unittest.TestCase):
         build_candidate(self.path, False, root=self.root)
         self.assertTrue(candidate.is_file())
 
+    def test_review_rejects_extra_period_text_in_split_cover_title(self):
+        candidate = self.prepare_candidate()
+        build_candidate(self.path, False, root=self.root)
+        document = Document(candidate)
+        title = next(p for p in document.paragraphs if p.style.name == "Title")
+        lines = title.text.splitlines()
+        for line in lines[:-1]:
+            title.insert_paragraph_before(line, style="Title")
+        title.text = lines[-1]
+        document.save(candidate)
+        self.assertEqual(audit_candidate(self.path)[1], [])
+
+        title.text += " Ana karşılaştırmaya 2026 dahildir"
+        document.save(candidate)
+        archive.write_json(self.path / "inceleme.json", self.review_candidate(candidate))
+        with self.assertRaisesRegex(archive.ThesisError, "Kapak.*başlık"):
+            self.approve("inceleme")
+        self.assertEqual(archive.next_gate(archive.state_at(self.path)), "inceleme")
+
     def test_read_only_audit_reports_extra_graph_missing_link_and_changed_prose(self):
         self.content["bolumler"].append({
             "baslik": "Sonuç", "bloklar": [{"tur": "paragraf", "metin": "Sonuç seçilen dönemle sınırlıdır."}],
