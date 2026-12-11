@@ -8,6 +8,7 @@ from . import archive as thesis
 
 def parser():
     cli = argparse.ArgumentParser(description="ThesisCreator tez kataloğu ve Word iş akışı")
+    cli.add_argument("--arsiv", type=Path, default=thesis.ARCHIVE, help="Özel çalışma arşivinin kökü")
     commands = cli.add_subparsers(dest="command", required=True)
     catalog = commands.add_parser("katalog", help="Tez künyelerini ve aşama özeti listele")
     catalog.add_argument("--seviye", choices=thesis.LEVELS)
@@ -52,6 +53,9 @@ def parser():
     sample.add_argument("docx", type=Path)
     check = commands.add_parser("check", help="Çalışma alanı testlerini çalıştır")
     check.add_argument("--hizli", action="store_true")
+    from .ethics_cli import register
+
+    register(commands)
     return cli
 
 
@@ -105,11 +109,12 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     args = parser().parse_args()
+    root = args.arsiv.resolve()
     try:
         if args.command == "check":
             return workspace_checks(args.hizli)
         if args.command == "katalog":
-            entries = [entry for entry in thesis.catalogue()
+            entries = [entry for entry in thesis.catalogue(root)
                        if not args.seviye or entry.meta["seviye"] == args.seviye]
             for entry in entries:
                 show(entry)
@@ -117,7 +122,7 @@ def main():
                 print("Bu kapsamda kayıtlı tez bulunamadı.")
             return 0
         if args.command == "ara":
-            matches = thesis.find_matches(args.baslik, args.etiket, args.bolum)
+            matches = thesis.find_matches(args.baslik, args.etiket, args.bolum, root)
             for _, reason, entry in matches:
                 show(entry, prefix=f"{reason} | ")
             if not matches:
@@ -125,7 +130,7 @@ def main():
             return 0
         if args.command == "yeni":
             print(thesis.create_thesis(args.seviye, args.yil, args.baslik, args.bolum, args.etiket,
-                                       args.benzer, args.gerekce, institution=args.kurum,
+                                       args.benzer, args.gerekce, root=root, institution=args.kurum,
                                        language=args.dil, summary=args.ozet, published=args.yayinlanmis_veri))
             return 0
         if args.command == "sablon":
@@ -139,7 +144,12 @@ def main():
             print(args.docx)
             return 0
 
-        path = thesis.thesis_path(args.tez_yolu)
+        path = thesis.thesis_path(args.tez_yolu, root)
+        from .ethics_cli import run
+
+        outcome = run(args, path, root)
+        if outcome is not None:
+            return outcome
         if args.command == "kanit-kontrol":
             from .published import read_evidence
 
@@ -161,13 +171,13 @@ def main():
             else:
                 print(f"Sıradaki: {thesis.next_gate(state) or 'onaylar tamamlandı. teslim komutunu çalıştırın.'}")
         elif args.command == "onayla":
-            thesis.approve(path, args.asama, args.kisi, args.tarih)
+            thesis.approve(path, args.asama, args.kisi, args.tarih, root)
             print(f"Onay kaydedildi: {args.asama}")
         elif args.command == "gerial":
-            thesis.reopen(path, args.asama, args.gerekce)
+            thesis.reopen(path, args.asama, args.gerekce, root)
             print(f"Aşama yeniden açıldı: {args.asama}")
         elif args.command == "aday":
-            build_candidate(path, args.yenile)
+            build_candidate(path, args.yenile, root)
         elif args.command == "aday-kontrol":
             from .candidate import audit_candidate
 
@@ -186,7 +196,7 @@ def main():
                 print("Word içeriği kaynak girdilerle eşleşiyor.")
             return int(bool(findings))
         elif args.command == "teslim":
-            print(thesis.deliver(path))
+            print(thesis.deliver(path, root))
     except (OSError, ValueError, ImportError) as error:
         print(f"İşlem tamamlanamadı: {error}", file=sys.stderr)
         return 1

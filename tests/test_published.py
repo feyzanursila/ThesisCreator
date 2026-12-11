@@ -22,7 +22,7 @@ class PublishedWorkflowTests(unittest.TestCase):
         self.root = Path(temp.name) / "tezler"
         self.path = archive.create_thesis(
             "lisans", 2026, "Örnek kullanım farkları", "Örnek bölüm",
-            root=self.root, published=True,
+            root=self.root, published=True, academic=False,
         )
         for name in ("kapsam.md", "protokol.md", "analiz.md", "arama-gunlugu.md"):
             (self.path / name).write_text("Sentetik test kaydı", encoding="utf-8")
@@ -101,6 +101,12 @@ class PublishedWorkflowTests(unittest.TestCase):
 
     def approve(self, gate):
         archive.approve(self.path, gate, "Sentetik öğrenci", "2026-11-23", root=self.root)
+
+    def restore_legacy_delivery_record(self):
+        state = archive.state_at(self.path)
+        state["onaylar"].append({"asama": "teslim", "kisi": "Sentetik öğrenci", "tarih": "2026-11-23",
+                                 "dosyalar": archive.snapshot(self.path, "teslim")})
+        archive.write_json(self.path / "durum.json", state)
 
     def prepare_candidate(self):
         archive.write_json(self.path / "kanit.json", self.evidence)
@@ -301,7 +307,7 @@ class PublishedWorkflowTests(unittest.TestCase):
         archive.write_json(self.path / "inceleme.json", report)
         self.approve("inceleme")
         archive.write_json(self.path / "dogrulama.json", self.delivery_report(candidate))
-        self.approve("teslim")
+        self.restore_legacy_delivery_record()
         output = archive.deliver(self.path, self.root)
         self.assertEqual(output.read_bytes(), candidate.read_bytes())
 
@@ -449,5 +455,8 @@ class PublishedWorkflowTests(unittest.TestCase):
                 with self.assertRaisesRegex(archive.ThesisError, message):
                     self.approve("teslim")
         archive.write_json(self.path / "dogrulama.json", report)
-        self.approve("teslim")
+        self.assertIn("dogrulama.json", archive.snapshot(self.path, "teslim"))
+        with self.assertRaisesRegex(archive.ThesisError, "etik-baslat"):
+            self.approve("teslim")
+        self.restore_legacy_delivery_record()
         self.assertEqual(archive.deliver(self.path, self.root).read_bytes(), candidate.read_bytes())

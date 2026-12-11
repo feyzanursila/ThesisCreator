@@ -4,6 +4,14 @@ __pycache__/
 .build/
 .env
 .env.*
-/tezler/*/[0-9][0-9][0-9][0-9]/
+**/lisans/[0-9][0-9][0-9][0-9]/
+**/yuksek-lisans/[0-9][0-9][0-9][0-9]/
+**/doktora/[0-9][0-9][0-9][0-9]/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
 .tezkatalog-kilit/
 ~$*

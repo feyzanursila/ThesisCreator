@@ -147,7 +147,7 @@ def find_matches(title, tags=(), department="", root=ARCHIVE):
 
 
 def create_thesis(level, year, title, department, tags=(), accepted=(), reason="", root=ARCHIVE,
-                  *, institution="", language="", summary="", published=False):
+                  *, institution="", language="", summary="", published=False, academic=True):
     title, department = title.strip(), department.strip()
     tags = list(dict.fromkeys(tag.strip() for tag in tags if tag.strip()))
     if level not in LEVELS or not YEAR.fullmatch(str(year)) or not normalize(title) or not department:
@@ -185,6 +185,8 @@ def create_thesis(level, year, title, department, tags=(), accepted=(), reason="
         if published:
             metadata["yayinlanmis_veri"] = True
             metadata["teslim_dogrulama_surumu"] = 1
+        if academic:
+            metadata["akademik_guvenilirlik"] = 1
         with tempfile.TemporaryDirectory(dir=year_dir, prefix=".yeni-") as scratch:
             payload = Path(scratch) / "tez"
             payload.mkdir()
@@ -192,6 +194,12 @@ def create_thesis(level, year, title, department, tags=(), accepted=(), reason="
             state = {"onaylar": []} if published else {"onaylar": [], "gecmis": []}
             write_json(payload / "durum.json", state)
             shutil.copyfile(ROOT / "sablonlar" / "bicim.json", payload / "bicim.json")
+            if academic:
+                from .ethics import FILES
+
+                for name in (FILES[0], FILES[2]):
+                    shutil.copyfile(ROOT / "sablonlar" / name, payload / name)
+                write_json(payload / FILES[1], {"olaylar": []})
             if published:
                 for filenames in PUBLISHED_FILES.values():
                     for filename in filenames:
@@ -215,15 +223,23 @@ def uses_published_evidence(path):
     return read_json(path / "KUNYE.json").get("yayinlanmis_veri") is True
 
 
-def gate_files(gate, published):
-    return GATES[gate] + (PUBLISHED_FILES.get(gate, ()) if published else ())
+def gate_files(gate, published, academic=False):
+    files = GATES[gate] + (PUBLISHED_FILES.get(gate, ()) if published else ())
+    if academic and gate == "teslim":
+        from .ethics import FILES
+
+        files += FILES
+    return files
 
 
 def state_at(path):
+    from .ethics import enabled
+
     state = read_json(path / "durum.json")
     approvals = state.get("onaylar")
     meta = read_json(path / "KUNYE.json")
     published = meta.get("yayinlanmis_veri") is True
+    academic = enabled(path)
     history = state.get("gecmis", [] if published else None)
     if not isinstance(approvals, list) or not isinstance(history, list):
         raise ThesisError("durum.json onaylar ve geçmiş listelerini içermelidir.")
@@ -233,7 +249,7 @@ def state_at(path):
         raise ThesisError("durum.json içindeki onay sırası geçersiz.")
     for item in approvals:
         stage = item["asama"]
-        expected = set(gate_files(stage, published))
+        expected = set(gate_files(stage, published, academic))
         # Completed records from before structured delivery retain their approval.
         previous_delivery = stage == "teslim" and published and "teslim_dogrulama_surumu" not in meta
         if (
@@ -274,9 +290,12 @@ def require_unchanged(path, state):
 
 
 def snapshot(path, gate):
+    from . import ethics
+
     result = {}
     published = uses_published_evidence(path)
-    for name in gate_files(gate, published):
+    academic = ethics.enabled(path)
+    for name in gate_files(gate, published, academic):
         artifact = path / name
         if not artifact.is_file() or artifact.stat().st_size == 0:
             raise ThesisError(f"{gate} aşamasının dosyası eksik veya boş: {name}")
@@ -310,6 +329,8 @@ def snapshot(path, gate):
         from .delivery import verify_delivery
 
         verify_delivery(path, result["tez-aday.docx"])
+    if academic and gate == "teslim":
+        ethics.require_ready(path)
     return result
 
 
@@ -346,9 +367,15 @@ def approve(path, gate, person, on_date, root=ARCHIVE):
         expected = next_gate(state)
         if gate != expected:
             raise ThesisError(f"Sıradaki aşama: {expected or 'onaylar tamamlandı'}.")
+        files = snapshot(path, gate)
+        if gate == "teslim":
+            from .ethics import enabled
+
+            if not enabled(path):
+                raise ThesisError("Yeni teslim onayı için önce etik-baslat komutunu çalıştırın.")
         state["onaylar"].append({
             "asama": gate, "kisi": person.strip(), "tarih": approved_date,
-            "dosyalar": snapshot(path, gate),
+            "dosyalar": files,
         })
         write_json(path / "durum.json", state)
 
@@ -368,11 +395,15 @@ def reopen(path, gate, reason, root=ARCHIVE):
 
 
 def deliver(path, root=ARCHIVE):
+    from . import ethics
+
     with archive_lock(root):
         state = state_at(path)
         require_unchanged(path, state)
         if next_gate(state):
             raise ThesisError(f"Teslim için kalan ilk onay: {next_gate(state)}.")
+        if ethics.enabled(path):
+            ethics.require_ready(path)
         approved = state["onaylar"][-1]["dosyalar"]["tez-aday.docx"]
         output = path / "cikti" / "tez.docx"
         output.parent.mkdir(exist_ok=True)

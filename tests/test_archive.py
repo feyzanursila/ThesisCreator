@@ -13,7 +13,7 @@ class ArchiveTests(unittest.TestCase):
         self.root = Path(scratch.name) / "tezler"
 
     def register(self, title="Okul aidiyeti", level="lisans", year=2025, **kwargs):
-        return archive.create_thesis(level, year, title, "Eğitim Bilimleri", root=self.root, **kwargs)
+        return archive.create_thesis(level, year, title, "Eğitim Bilimleri", root=self.root, academic=False, **kwargs)
 
     def approve(self, path, gate):
         archive.approve(path, gate, "Örnek Öğrenci", "2026-11-23", root=self.root)
@@ -128,7 +128,13 @@ class ArchiveTests(unittest.TestCase):
         path = self.register()
         for gate in archive.GATES:
             self.prepare(path, gate)
-            self.approve(path, gate)
+            if gate != "teslim":
+                self.approve(path, gate)
+        # Represent a final approval issued by an earlier installed version.
+        state = archive.state_at(path)
+        state["onaylar"].append({"asama": "teslim", "kisi": "Örnek Öğrenci", "tarih": "2026-11-23",
+                                 "dosyalar": archive.snapshot(path, "teslim")})
+        archive.write_json(path / "durum.json", state)
         candidate = path / "tez-aday.docx"
         output = archive.deliver(path, self.root)
         approved = output.read_bytes()

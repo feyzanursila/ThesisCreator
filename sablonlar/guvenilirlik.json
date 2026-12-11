@@ -1,0 +1,61 @@
+{
+  "kurum": {
+    "universite": "",
+    "fakulte": "",
+    "bolum": "",
+    "duzey": "",
+    "tez_turu": "",
+    "kilavuz": "",
+    "surum": "",
+    "konum": "",
+    "etik_kural": "",
+    "yz_politikasi": "",
+    "yz_modu": "bilinmiyor",
+    "izinli_amaclar": [],
+    "atif_stili": "",
+    "bicim": "",
+    "danisman_kosullari": "",
+    "danisman_gerekli": false
+  },
+  "arastirma": {
+    "tur": "",
+    "veri_durumu": "bekliyor",
+    "kaynak": "",
+    "surum": "",
+    "yeniden_uretim": "",
+    "insan_katilimci": null,
+    "kisisel_veri": null,
+    "saglik_verisi": null,
+    "etik_karar": "bekliyor",
+    "yetkili": "",
+    "karar_kaniti": "",
+    "onam": "",
+    "anonimlestirme": "",
+    "isleme_amaci": "",
+    "hukuki_dayanak": "",
+    "saklama": "",
+    "paylasim": "",
+    "yurt_disi": ""
+  },
+  "kaynaklar": {},
+  "iddialar": {},
+  "kaynakca": {},
+  "beyan": {
+    "durum": "bekliyor",
+    "ogrenci": "",
+    "tarih": "",
+    "metin": ""
+  },
+  "danisman": {
+    "durum": "bekliyor"
+  },
+  "benzerlik": {
+    "durum": "yapilmadi"
+  },
+  "son_okuma": {
+    "ogrenci": "",
+    "tarih": "",
+    "not": "",
+    "aday_sha256": ""
+  }
+}

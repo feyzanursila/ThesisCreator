@@ -1,0 +1,51 @@
+{
+  "bag": "",
+  "inceleyen": "",
+  "oturum": "",
+  "tarih": "",
+  "uretenler": [],
+  "bolumler": {},
+  "kontroller": {
+    "icerik": {
+      "durum": "yapilamadi",
+      "kanit": ""
+    },
+    "atif": {
+      "durum": "yapilamadi",
+      "kanit": ""
+    },
+    "veri": {
+      "durum": "yapilamadi",
+      "kanit": ""
+    },
+    "katki": {
+      "durum": "yapilamadi",
+      "kanit": ""
+    },
+    "beyan": {
+      "durum": "yapilamadi",
+      "kanit": ""
+    },
+    "kurum": {
+      "durum": "yapilamadi",
+      "kanit": ""
+    },
+    "izinler": {
+      "durum": "yapilamadi",
+      "kanit": ""
+    },
+    "telif": {
+      "durum": "yapilamadi",
+      "kanit": ""
+    },
+    "benzerlik": {
+      "durum": "yapilamadi",
+      "kanit": ""
+    },
+    "gizlilik": {
+      "durum": "yapilamadi",
+      "kanit": ""
+    }
+  },
+  "bulgular": []
+}
