@@ -359,6 +359,17 @@ class PublishedWorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(archive.ThesisError, "Ayrı dönemin oranı"):
             self.approve("inceleme")
 
+    def test_audit_accepts_lowercase_word_contents_style_in_front_matter(self):
+        candidate = self.prepare_candidate()
+        build_candidate(self.path, False, root=self.root)
+        document = Document(candidate)
+        main = next(p for p in document.paragraphs if p.style.name == "Heading 1"
+                    and p.text == archive.read_json(self.path / "tez.json")["bolumler"][0]["baslik"])
+        cached = main.insert_paragraph_before("Giriş\t1", style="TOC 1")
+        cached.style.name = "toc 1"
+        document.save(candidate)
+        self.assertEqual([], audit_candidate(self.path)[1])
+
     def test_review_rejects_extra_period_text_in_split_cover_title(self):
         candidate = self.prepare_candidate()
         build_candidate(self.path, False, root=self.root)

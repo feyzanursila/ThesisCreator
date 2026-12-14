@@ -34,6 +34,8 @@ APA 7, IEEE, MLA, Chicago, Harvard veya kurum biçimi, görünür atıf ve küny
 
 ## Rapor ve danışman
 
+Web'deki **Akademik güvenilirlik** ekranı güncel sürümün açık bulgularını risk sırasına koyar ve giderilen bulguları ayrı gösterir. Kaynak, iddia, izin, katkı ve bağımsız inceleme kayıtları **Kontrol kanıtları** altında açılır. Açık kritik bulgu sayısı teslim denetimindeki kuraldan gelir. Bilimsel yeterlilik bağımsız incelemeyle değerlendirilir.
+
 `etik-rapor TEZ_YOLU rapor.docx` veya `rapor.pdf` kullanın. `yz-beyan TEZ_YOLU beyan.docx` öğrenciye düzenlenebilir beyan taslağı verir. Tezlerim'deki Akademik güvenilirlik görünümü aynı sonucu kullanır. Rapor kontrol kanıtları ile öğrenci ve danışman kayıtlarını gösterir. Yasal veya akademik yetkili görüşü ayrıca gereklidir.
 
 Tez sahibi bir mevcut danışman hesabına yalnız ilgili tezin etik raporunu ve ilerleme durumunu açar. Danışman o sürüme yorum, düzeltme veya onay kaydedebilir. Tez sahibi gerçek web kararını **Onayı etik kayda bağla** ile aynı Word adayına aktarabilir. Yeni aday eski kararı geçersiz kılar. Hesap yetkisi değiştikçe erişim geri alınabilir. Hesaba ait kimliğin kurumsal karşılığını kurum doğrular.

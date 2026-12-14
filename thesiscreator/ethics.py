@@ -30,6 +30,7 @@ class Finding:
     sorun: str
     onerilen: str
     durum: str = "acik"
+    kanit: str = ""
 
 
 def enabled(path):
@@ -205,6 +206,7 @@ def policy_findings(profile, ai_events):
 def candidate_content(folder):
     from docx import Document
     from docx.opc.exceptions import PackageNotFoundError
+    from docx.text.paragraph import Paragraph
     from zipfile import BadZipFile
 
     from .intake import check_docx
@@ -215,9 +217,17 @@ def candidate_content(folder):
         doc = Document(candidate)
     except (BadZipFile, PackageNotFoundError, KeyError) as error:
         raise ValueError("Word adayı okunamadı.") from error
-    headings = [p.text for p in doc.paragraphs if p.style and p.style.name == "Heading 1"]
-    text = doc.element.body.xpath(".//w:p")
-    return headings, [" ".join("".join(p.xpath(".//w:t/text()")).split()) for p in text]
+    headings, paragraphs = {}, []
+    for element in doc.element.body.xpath(".//w:p"):
+        paragraph = Paragraph(element, doc)
+        style = paragraph.style.name.casefold()
+        if re.fullmatch(r"toc \d+|toc heading", style):
+            continue
+        text = " ".join("".join(element.xpath(".//w:t/text()")).split())
+        if style == "heading 1":
+            headings[len(paragraphs)] = text
+        paragraphs.append(text)
+    return headings, paragraphs
 
 
 def evaluate_research(folder, profile, research, meta, ai, issue):
@@ -266,7 +276,7 @@ def evaluate_research(folder, profile, research, meta, ai, issue):
                   "Yapılmış anket, deney, görüşme veya gözlemin izinli ve anonim kanıtını bağla.")
 
 
-def evaluate_sources(folder, profile, source_reviews, claims, bib, paragraphs, issue):
+def evaluate_sources(folder, profile, source_reviews, claims, bib, headings, paragraphs, issue):
     sources, matrix = {}, {}
     for filename, target in (("kaynaklar.tsv", sources), ("iddia-kanit.tsv", matrix)):
         try:
@@ -299,31 +309,40 @@ def evaluate_sources(folder, profile, source_reviews, claims, bib, paragraphs, i
                 issue("İddia", f"{key} kaynağının doğrulama/erişim düzeyi yetersiz.",
                       "İddia için tam metin veya özette açıkça gösterilen sınırlı destek kullan.")
             citation = proof.get("atif", "")
-            if not isinstance(citation, str) or not citation.strip() or not any(
-                isinstance(literal, str) and literal and literal in p and citation in p for p in paragraphs
-            ):
-                issue("Atıf", f"{key} için adayda iddiaya bağlı metin içi atıf yok.",
-                      "Atfı iddiayla aynı paragrafta ve kurum biçiminde göster.")
+            if not isinstance(citation, str) or not citation.strip() or not isinstance(literal, str) or not literal.strip():
+                issue("Atıf", f"{key} için iddia metni ve atıf ibaresi denetim kaydında eksik.",
+                      "Adaydaki ilgili paragrafı incele ve iddia ile atıf ibarelerini kayıtla eşleştir.")
+            elif not any(literal in p and citation in p for p in paragraphs):
+                issue("Atıf", f"{key} için kayıtlı iddia ve metin içi atıf ibareleri adayın aynı paragrafında eşleşmedi.",
+                      "İbareleri kaynağa ve aday metnine göre karşılaştır, gerekirse aynı paragrafta düzenle.")
             else:
                 literal_citations.add(citation)
         elif proof.get("analiz_id") != source_id or not reference(folder, proof.get("analiz_kaniti")):
-            issue("İddia", f"{key} için kaynak veya analiz izi bulunamadı.", "İddiayı gerçek kaynak/analize bağla.")
+            issue("İddia", f"{key} için kanıt matrisindeki {source_id} bağlantısı denetim kaydında doğrulanmadı.",
+                  "Analiz kimliğini, dosya özetini ve ilgili tablo veya satır konumunu karşılaştır.")
         if proof.get("tur") == "alinti" and (source_id not in sources or not present(proof, "sayfa")
                 or not any(isinstance(literal, str) and literal and literal in p and proof["sayfa"] in p
                            for p in paragraphs)):
             issue("Atıf", f"{key} doğrudan alıntısı için kaynak ve sayfa/konum eksik.",
                   "Asıl konumu ve geçerli atfı ekle.")
     bibliography_heading = profile.get("kaynakca_basligi", "Kaynakça")
-    bibliography_start = paragraphs.index(bibliography_heading) if bibliography_heading in paragraphs else len(paragraphs)
-    body, references = paragraphs[:bibliography_start], paragraphs[bibliography_start:]
+    bibliography_start = next((index for index, heading in headings.items() if heading == bibliography_heading),
+                              len(paragraphs))
+    bibliography_end = next((index for index in headings if index > bibliography_start), len(paragraphs))
+    references = paragraphs[bibliography_start + 1:bibliography_end]
+    body = paragraphs[:bibliography_start] + paragraphs[bibliography_end:]
     for key in sorted(used | set(bib)):
         entry = bib.get(key)
         if key not in used:
             issue("Atıf", f"{key} kaynakça kaydı bir iddiaya bağlanmamış.", "Kullanılmayan kaydı çıkar veya atıf ekle.", "orta")
-        if not isinstance(entry, str) or not entry.strip() or not any(entry in p for p in references):
-            issue("Atıf", f"{key} adayın kaynakçasında bulunamadı.", "Atıf ve kaynakça kaydını eşleştir.")
+        if not isinstance(entry, str) or not entry.strip():
+            issue("Atıf", f"{key} için kaynakça ibaresi denetim kaydında eksik.",
+                  "Aday kaynakçasındaki tam satırı kaynak kimliğiyle eşleştir.")
+        elif not any(entry in p for p in references):
+            issue("Atıf", f"{key} için kayıtlı künye ibaresi adayın kaynakçasında eşleşmedi.",
+                  "Kayıtlı ibareyi, aday kaynakçasını ve asıl yayın künyesini karşılaştır.")
     if any(p and not any(isinstance(entry, str) and entry and entry in p for entry in bib.values())
-           for p in references[1:]):
+           for p in references):
         issue("Atıf", "Kaynakça bölümünde eşlenmemiş satırlar var.",
               "Her künye satırını bir kaynak kimliğiyle eşleştir.", "orta")
     quote_count = sum(len(re.findall(r'“[^”\n]+”|«[^»\n]+»|"[^"\n]+"', p)) for p in body)
@@ -374,7 +393,7 @@ def evaluate(folder):
         issue("Aşama kayıtları", "Öğrenci onay geçmişi okunamadı.", "Geçerli aşama kayıtlarını geri yükle.")
     candidate_hash = archive.digest(folder / CANDIDATE) if (folder / CANDIDATE).is_file() else ""
     binding = dossier_binding(folder)
-    headings, paragraphs = [], []
+    headings, paragraphs = {}, []
     if candidate_hash:
         try:
             headings, paragraphs = candidate_content(folder)
@@ -428,16 +447,20 @@ def evaluate(folder):
             issue("Benzerlik", "Bildirilen tarama sonucu yetkili rapora bağlanmamış.",
                   "Mevcut lisanslı raporu ilişkilendir veya taramayı yapılmamış olarak kaydet.")
             similarity = {"durum": "inceleme gerekli"}
-    elif similarity.get("durum") != "yapilmadi" or any(key in similarity for key in ("oran", "sonuc")):
+    elif any(key in similarity for key in ("oran", "sonuc")):
         issue("Benzerlik", "Doğrulanmış rapor olmadan benzerlik sonucu bildirilemez.",
               "Sonucu kaldır ve tarama durumunu açıkça kaydet.")
         similarity = {"durum": "inceleme gerekli"}
+    elif similarity.get("durum") != "yapilmadi":
+        issue("Benzerlik", "Taramanın yapılıp yapılmadığı kayıtlı değil.",
+              "Gerçek tarama durumunu kaydet. Tarama yapıldıysa yetkili raporu ilişkilendir.")
+        similarity = {"durum": "inceleme gerekli"}
 
     statuses, claim_count, citation_count = evaluate_sources(
-        folder, profile, source_reviews, claims, bib, paragraphs, issue,
+        folder, profile, source_reviews, claims, bib, headings, paragraphs, issue,
     )
 
-    required_sections = set(headings)
+    required_sections = set(headings.values())
     section_notes = object_at(report, "bolumler")
     attestations = object_at(report, "kontroller")
     producers = report.get("uretenler")
@@ -473,14 +496,16 @@ def evaluate(folder):
                     or (item["durum"] == "giderildi" and not present(item, "cozum_kaniti"))):
                 issue("Bağımsız inceleme", "Bulgu veya çözüm kaydı eksik.", "Bulgu kanıtını ve çözümü doğrula.")
             else:
+                evidence = item["kanit"]
+                if item["durum"] == "giderildi":
+                    evidence += f" Çözüm kanıtı — {item['cozum_kaniti']}"
                 findings.append(Finding(item["risk"], item["alan"], item["sorun"],
-                                        item["onerilen"] + (" / Kanıt: " + item["cozum_kaniti"]
-                                                            if item["durum"] == "giderildi" else ""),
-                                        item["durum"]))
+                                        item["onerilen"], item["durum"], evidence))
     return {
         "bag": binding, "aday": candidate_hash, "tez": meta, "bulgular": findings,
+        "etkin": meta.get("akademik_guvenilirlik") == 1 or (folder / MARKER).is_file(),
         "kaynaklar": statuses, "iddia_sayisi": claim_count, "atif_sayisi": citation_count,
-        "bolumler": headings, "katkilar": events, "beyan": declaration, "arastirma": research,
+        "bolumler": list(headings.values()), "katkilar": events, "beyan": declaration, "arastirma": research,
         "kurum": profile, "danisman": advisor, "benzerlik": similarity, "son_okuma": final_read,
         "onaylar": [{"asama": row["asama"], "tarih": row["tarih"]} for row in approvals],
         "inceleyen": report.get("inceleyen", "") if has_review else "",

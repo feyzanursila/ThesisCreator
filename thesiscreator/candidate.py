@@ -130,7 +130,8 @@ def body_items(document, sections, contents_label, main_heading):
         text = paragraph_data(p)
         if text == main_heading and p.style.name.startswith("Heading "):
             in_main = True
-        if not in_main and (p.style.name == "TOC Heading" or re.fullmatch(r"TOC \d+", p.style.name) or has_toc(element)):
+        if not in_main and (p.style.name.casefold() == "toc heading"
+                            or re.fullmatch(r"toc \d+", p.style.name.casefold()) or has_toc(element)):
             continue
         if text and (in_main or text != contents_label):
             if text in sections or p.style.name.startswith("Heading "):

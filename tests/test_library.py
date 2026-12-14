@@ -11,7 +11,7 @@ from wsgiref.util import setup_testing_defaults
 from wsgiref.validate import validator
 from docx import Document
 
-from thesiscreator import archive
+from thesiscreator import archive, ethics
 from thesiscreator.library import Conflict, Library, inventory, pack, unpack
 from thesiscreator.library_cli import migrate, plan
 from thesiscreator.web import Web
@@ -221,6 +221,31 @@ class LibraryTests(TestCase):
         self.request(self.url + "/paylas", cookie=owner, data={"izin": "kaldir", "danisman": "deniz"})
         self.assertEqual("404 Not Found", self.request(route, cookie=advisor)[0])
         self.assertEqual(1, len(self.library.advisor_feedback("ayse", self.key)[1]))
+
+    def test_academic_panel_prioritizes_open_blockers_and_separates_closed_findings(self):
+        owner = self.login("ayse", "örnek-ayşe-parolası")
+        path = self.url + "/etik"
+        with patch("thesiscreator.web.ethics.enabled", return_value=False):
+            original = self.request(path, cookie=owner)[2]
+        self.assertIn("Akademik kayıt etkinleştirilmemiş".encode(), original)
+        result = ethics.evaluate(self.folder)
+        result["bulgular"] = [
+            ethics.Finding("dusuk", "Düşük örnek", "Diğer bulgu", "Kaydı gözden geçir."),
+            ethics.Finding("kritik", "Kapalı örnek", "Giderilmiş bulgu", "Çözüm belgelendi.", "giderildi"),
+            ethics.Finding("kritik", "<Kritik örnek>", "Engelleyici bulgu", "Kanıt sun."),
+        ]
+        result["hazir"] = False
+        with patch("thesiscreator.web.ethics.evaluate", return_value=result), patch(
+            "thesiscreator.web.ethics.enabled", return_value=True
+        ):
+            status, _, body = self.request(path, cookie=owner)
+        self.assertEqual("200 OK", status)
+        text = body.decode()
+        self.assertIn("<dt>Açık kritik bulgu</dt><dd>1</dd>", text)
+        self.assertIn("<dt>Diğer açık bulgular</dt><dd>1</dd>", text)
+        self.assertLess(text.index("&lt;Kritik örnek&gt;"), text.index("Düşük örnek"))
+        self.assertLess(text.index("Düşük örnek"), text.index("Kapalı örnek"))
+        self.assertIn("Akademik kayıt dosyasını aç", text)
 
     def test_private_document_upload_and_safe_report_exports(self):
         owner = self.login("ayse", "örnek-ayşe-parolası")

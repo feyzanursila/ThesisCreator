@@ -35,26 +35,97 @@ def dates(value):
             ' UTC</time>') if value else "Bilinmiyor"
 
 
-def page(title, content):
+def page(title, content, *, tools="", layout=""):
     return f"""<!doctype html><html lang="tr"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{h(title)} · ThesisCreator</title>
     <style>
-    *{{box-sizing:border-box}} body{{margin:0;background:#f4f6f4;color:#172b24;font:16px/1.55 system-ui}}
-    nav,main{{max-width:72rem;margin:auto;padding:1rem 1.5rem}} header{{background:#183b30}}
-    nav{{display:flex;gap:1.5rem;color:white}} nav a{{color:white}}
-    a{{color:#145a46}} h1{{font-size:2.25rem;line-height:1.15}}
-    article,section{{background:white;border:1px solid #d9e2dd;border-radius:12px;padding:1rem;margin:1rem 0}}
-    input,textarea,select,button{{font:inherit;padding:.45rem .65rem;border:1px solid #798b82;border-radius:6px}}
-    button{{background:#185b46;color:white;cursor:pointer}} label{{display:block;margin:.55rem 0}}
-    textarea{{width:100%;display:block;min-height:17rem}} .inline{{display:inline-block;margin:.3rem .6rem .3rem 0}}
-    .muted{{color:#466158}} .actions{{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}}
-    dl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.5rem}}
-    dt{{font-weight:600}} dd{{margin:0}} progress{{accent-color:#185b46;width:100%;max-width:16rem}}
+    :root{{--ink:#14223c;--muted:#4f6079;--line:#d7dfec;--paper:#fff;--blue:#244dc5;
+        --shadow:0 10px 24px rgba(35,56,102,.08)}}
+    *{{box-sizing:border-box}}
+    body{{margin:0;background:#f2f5fc;color:var(--ink);font:16px/1.55 system-ui,sans-serif}}
+    nav,main{{max-width:76rem;margin:auto;padding-inline:clamp(1rem,4vw,2.5rem)}}
+    header{{background:var(--paper);border-bottom:1px solid var(--line)}}
+    nav{{min-height:4rem;display:flex;gap:clamp(.85rem,3vw,2rem);align-items:center;flex-wrap:wrap;padding-block:.65rem}}
+    nav a{{color:#334a70;font-size:.88rem;font-weight:650;text-decoration:none}}
+    nav a:hover{{color:var(--blue);text-decoration:underline}}
+    .brand{{display:inline-flex;align-items:center;gap:.55rem;color:var(--ink);font-size:1rem;font-weight:800}}
+    .brand-mark{{display:grid;place-items:center;background:var(--blue);color:white;width:1.9rem;height:1.9rem;
+        border-radius:.55rem;font-size:.9rem;font-weight:800}}
+    main{{padding-block:clamp(1.15rem,4vw,2.6rem) 3rem}}
+    .page-title{{position:relative;display:flex;justify-content:space-between;align-items:center;gap:1rem;
+        flex-wrap:wrap;overflow:hidden;isolation:isolate;border-radius:1.5rem;
+        padding:clamp(1.15rem,4vw,2.35rem);margin-bottom:1.35rem;color:white;background:#182449}}
+    .page-title::before{{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+        background:radial-gradient(ellipse at 95% -30%,#515cdf 0%,transparent 61%),
+                   repeating-linear-gradient(135deg,transparent 0 27px,#ffffff0a 28px 29px,transparent 30px 41px)}}
+    h1{{font-size:clamp(1.7rem,4vw,3rem);line-height:1.13;letter-spacing:-.035em;margin:0;overflow-wrap:anywhere}}
+    h2{{font-size:1.2rem;line-height:1.38;letter-spacing:-.012em;margin-top:0}}
+    a{{color:#1d43a9;text-underline-offset:.17em}}
+    :focus-visible{{outline:3px solid #5265e3;outline-offset:3px}}
+    article,section{{background:var(--paper);border:1px solid var(--line);border-radius:1rem;
+        padding:clamp(1rem,2.5vw,1.5rem);margin:1rem 0;box-shadow:var(--shadow)}}
+    input,textarea,select,button{{font:inherit;border:1px solid #9cabc1;border-radius:.6rem;padding:.56rem .75rem}}
+    input,textarea,select{{background:#fff;color:var(--ink);max-width:100%}}
+    button,.button{{background:var(--blue);border:1px solid transparent;color:white;cursor:pointer;
+        border-radius:.65rem;padding:.54rem .9rem;font-weight:680;text-decoration:none;display:inline-block}}
+    button:hover,.button:hover{{background:#173caa;color:white}}
+    .page-title .button{{background:#ffcf74;color:#28213a}}
+    .page-title .button:hover{{background:#ffe2ac;color:#28213a}}
+    .page-title button{{background:transparent;border-color:#a9b4e0}}
+    .page-title button:hover{{background:#ffffff24}}
+    .page-title :focus-visible{{outline-color:#ffcf74}}
+    label{{display:block;margin:.55rem 0;font-weight:600}}
+    label input:not([type=checkbox]),label select,label textarea{{display:block;width:100%;margin-top:.3rem;font-weight:400}}
+    textarea{{min-height:17rem;resize:vertical}}
+    .inline{{display:inline-block;margin:.3rem .6rem .3rem 0}}
+    .muted{{color:var(--muted)}} .actions{{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}}
+    .page-title .inline{{margin:0}}
+    dl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.55rem}}
+    dt{{font-weight:650;color:var(--muted);font-size:.82rem}} dd{{margin:0}}
+    progress{{accent-color:var(--blue);width:100%;height:.7rem}}
+    progress::-webkit-progress-bar{{background:#e5ebfa;border-radius:1rem}}
+    progress::-webkit-progress-value{{background:#3c58d2;border-radius:1rem}}
+    progress::-moz-progress-bar{{background:#3c58d2;border-radius:1rem}}
+    .filters{{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;
+        gap:.8rem;align-items:end;background:white;border:1px solid var(--line);
+        border-radius:1rem;padding:1rem;box-shadow:var(--shadow)}}
+    .filters label{{margin:0}}
+    .thesis-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem;margin-top:1rem}}
+    .thesis-card{{display:flex;flex-direction:column;margin:0;gap:.8rem;border-top:4px solid #4b62d6}}
+    .thesis-card h2,.thesis-card p,.thesis-card dl{{margin:0}}
+    .card-meta{{display:flex;justify-content:space-between;align-items:center;gap:.55rem;flex-wrap:wrap}}
+    .level{{color:#2e4586;font-size:.82rem;font-weight:750}}
+    .status{{background:#eaf0ff;color:#284491;border-radius:1rem;padding:.22rem .6rem;font-size:.76rem;font-weight:750}}
+    .status-attention{{background:#fff0ce;color:#734714}}
+    .card-progress{{margin-top:auto;display:grid;gap:.3rem;color:#33466b;font-size:.87rem;font-weight:650}}
+    .card-footer{{border-top:1px solid var(--line);padding-top:.75rem}}
+    .form-page>form,.login-card{{background:white;border:1px solid var(--line);border-radius:1rem;
+        box-shadow:var(--shadow);padding:clamp(1rem,4vw,1.7rem);width:min(100%,44rem);margin:0}}
+    .login-card{{max-width:28rem}}
+    .login-card .inline{{display:block;margin:0}}
+    .file-links a{{background:#edf2ff;border:1px solid #d8e1fd;border-radius:.55rem;
+        padding:.24rem .55rem;text-decoration:none;font-size:.89rem;overflow-wrap:anywhere}}
+    .file-links a:hover{{background:#dde6ff}}
     .comparison{{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}}
+    .audit-overview{{border-left:4px solid var(--blue)}}
+    .audit-overview.blocked{{border-left-color:#a34b19}}
+    .audit-overview dl{{margin-bottom:0}}
+    .audit-overview dd{{font-size:1.35rem;font-weight:750}}
+    .audit-findings{{list-style:none;margin:0;padding:0}}
+    .audit-findings li{{padding:.9rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}}
+    .audit-findings li:last-child{{border:0;padding-bottom:0}}
+    .audit-findings p{{margin:.35rem 0 0}}
+    .audit-details{{margin-top:1rem}}
+    .audit-details summary{{cursor:pointer;font-weight:700}}
+    .audit-details ul{{overflow-wrap:anywhere}}
+    @media(max-width:46rem){{.filters{{grid-template-columns:1fr 1fr}}.filters label:first-child{{grid-column:1/-1}}}}
+    @media(max-width:29rem){{.filters{{grid-template-columns:1fr}}nav{{row-gap:.4rem}}}}
     </style>
-    <header><nav><strong>ThesisCreator</strong><a href="/">Tezlerim</a><a href="/danisman">Danışman incelemeleri</a></nav></header>
-    <main><h1>{h(title)}</h1>{content}</main></html>"""
+    <header><nav aria-label="Ana menü"><a class="brand" href="/" aria-label="ThesisCreator ana sayfa">
+    <span class="brand-mark" aria-hidden="true">T</span>ThesisCreator</a>
+    <a href="/">Tezlerim</a><a href="/danisman">Danışman incelemeleri</a></nav></header>
+    <main class="{h(layout)}"><div class="page-title"><h1>{h(title)}</h1>{tools}</div>{content}</main></html>"""
 
 
 def inputs(**values):
@@ -69,7 +140,8 @@ def form(url, label, fields="", **values):
 def login_page(message=""):
     fields = ('<label>Hesap <input name="name" required autocomplete="username"></label>'
               '<label>Parola <input name="password" type="password" required autocomplete="current-password"></label>')
-    return page("Giriş", f"<p>{h(message)}</p>" + form("/giris", "Giriş yap", fields))
+    alert = f'<p role="alert">{h(message)}</p>' if message else ""
+    return page("Giriş", '<div class="login-card">' + alert + form("/giris", "Giriş yap", fields) + "</div>")
 
 
 class Web:
@@ -217,21 +289,28 @@ class Web:
                 continue
             if query.get("asama") == "open" and stage is None:
                 continue
-            rows.append(f"""<article><h2>{h(meta['baslik'])}</h2><dl>
+            level = archive.LEVELS.get(meta.get("seviye"), "")
+            label = "Yeniden değerlendirme" if changed else STATUS[status]
+            rows.append(f"""<article class="thesis-card"><div class="card-meta">
+                <span class="level">{h(level)}</span>
+                <span class="status{' status-attention' if changed else ''}">{label}</span></div>
+                <h2>{h(meta['baslik'])}</h2><dl>
                 <div><dt>Oluşturulma</dt><dd>{dates(row['created'])}</dd></div>
                 <div><dt>Son düzenleme</dt><dd>{dates(row['updated'])}</dd></div>
-                <div><dt>İlerleme</dt><dd>{h(progress)}</dd></div>
-                <div><dt>Durum</dt><dd>{'Yeniden değerlendirme' if changed else STATUS[status]}</dd></div>
-                </dl><progress value="{count}" max="{len(STAGES)}">{count}/{len(STAGES)}</progress>
-                <p><a href="/tez/{row['id']}">{'Devam et' if status == 'active' and stage else 'Tezi aç'}</a></p>
+                </dl><div class="card-progress"><span>{h(progress)}</span>
+                <progress aria-label="Tez ilerlemesi" value="{count}" max="{len(STAGES)}">{count}/{len(STAGES)}</progress></div>
+                <p class="card-footer"><a class="button" href="/tez/{row['id']}">
+                {'Devam et' if status == 'active' and stage else 'Tezi aç'}</a></p>
                 </article>""")
         stage_options = "".join(f'<option value="{key}" {"selected" if key == query.get("asama") else ""}>{label}</option>'
                                 for key, label in (("", "Tümü"), ("open", "Devam eden"), ("complete", "Tamamlanan")))
-        return page("Tezlerim", f"""<div class="actions"><a href="/yeni">Yeni tez</a>{form('/cikis', 'Çıkış yap')}</div>
-            <form method="get" action="/"><label>Başlık veya etiket <input name="q" value="{h(q)}"></label>
+        tools = f"""<div class="actions"><a class="button" href="/yeni">Yeni tez</a>{form('/cikis', 'Çıkış yap')}</div>"""
+        cards = f'<div class="thesis-grid">{"".join(rows)}</div>' if rows else '<section>Tez bulunamadı.</section>'
+        return page("Tezlerim", f"""<form class="filters" method="get" action="/">
+            <label>Başlık veya etiket <input type="search" name="q" value="{h(q)}"></label>
             <label>Durum <select name="durum">{options}</select></label>
             <label>Tamamlanma <select name="asama">{stage_options}</select></label>
-            <button>Filtrele</button></form>{''.join(rows) or '<p>Tez bulunamadı.</p>'}""")
+            <button>Filtrele</button></form>{cards}""", tools=tools)
 
     def create(self, owner, method, fields):
         if method == "GET":
@@ -245,7 +324,8 @@ class Web:
                 <label>Etiketler <input name="tags"></label>
                 <label>Benzer kayıt kimlikleri <input name="accepted"></label>
                 <label>Aynı konuda yeni tez açma gerekçesi <input name="reason"></label>
-                <label><input type="checkbox" name="published" value="1"> Yayımlanmış oranlarla dönem karşılaştırması</label>""")))
+                <label><input type="checkbox" name="published" value="1"> Yayımlanmış oranlarla dönem karşılaştırması</label>"""),
+                                layout="form-page"))
         with TemporaryDirectory() as directory:
             root = Path(directory)
             for entry in self.library.list(owner):
@@ -288,7 +368,7 @@ class Web:
             body += f'<p>Onaylı dosya değişti: {h(changed[1])}. Aşamayı gerekçesiyle yeniden açın.</p>'
         if status == "active":
             links = " ".join(f'<a href="{url}?dosya={name}">{name}</a>' for name in files)
-            body += f'<section><h2>Çalışma dosyaları</h2><p class="actions">{links}</p>'
+            body += f'<section><h2>Çalışma dosyaları</h2><p class="actions file-links">{links}</p>'
             body += f"""<form id="editor" method="post" action="{url}/kaydet">
                 {inputs(base=base, file=selected)}
                 <label>{h(selected)}<textarea name="content">
@@ -356,7 +436,7 @@ class Web:
             if selected:
                 links = " ".join(f'<a href="{url}/surum?surum={number}&amp;dosya={name}">{name}</a>'
                                  for name in files)
-                body += f'<section><h2>{h(selected)}</h2><p class="actions">{links}</p><div class="comparison">'
+                body += f'<section><h2>{h(selected)}</h2><p class="actions file-links">{links}</p><div class="comparison">'
                 for folder, version in ((old_folder, number), (head_folder, row["head"])):
                     path = folder / selected
                     if path.is_file():
@@ -516,13 +596,45 @@ class Web:
         return "200 OK", [("Content-Type", mime), ("Content-Disposition", f'attachment; filename="{filename}"')], data
 
     @staticmethod
-    def ethics_panel(result):
-        from .ethics_report import report_sections
+    def ethics_panel(result, *, active):
+        from .ethics_report import label, report_sections
 
-        return "".join(
-            f'<section><h2>{h(title)}</h2><ul>' + "".join(f"<li>{h(row)}</li>" for row in rows) + "</ul></section>"
-            for title, rows in report_sections(result)
-        )
+        findings = sorted(result["bulgular"], key=lambda item: ethics.SEVERITIES.index(item.risk))
+        outstanding = [item for item in findings if item.durum == "acik"]
+        critical = sum(item.risk == "kritik" for item in outstanding)
+        closed = [item for item in findings if item.durum == "giderildi"]
+        if not active:
+            status = "Akademik kayıt etkinleştirilmemiş"
+        elif not result["hazir"]:
+            status = "Teslim için kritik kayıtlar eksik"
+        else:
+            status = "Açık kritik bulgu yok"
+        body = f"""<section class="audit-overview{' blocked' if active and critical else ''}">
+            <h2>{status}</h2><p>Değerlendirme mevcut tez sürümüne dayanır.
+            Bilimsel yeterlilik ve resmî onaylar bağımsız inceleme ve yetkili kararlarla belirlenir.</p>
+            <dl><div><dt>Açık kritik bulgu</dt><dd>{critical}</dd></div>
+            <div><dt>Diğer açık bulgular</dt><dd>{len(outstanding) - critical}</dd></div>
+            <div><dt>Giderilen bulgular</dt><dd>{len(closed)}</dd></div></dl></section>"""
+
+        def finding_rows(items):
+            return '<ul class="audit-findings">' + "".join(
+                f'<li><span class="status{" status-attention" if item.risk == "kritik" else ""}">'
+                f'{h(label(item.risk))}</span> <strong>{h(item.alan)}</strong>'
+                f'<p>{h(item.sorun)}</p><p>{h(item.onerilen)}</p>'
+                + (f'<p><strong>Kayıtlı kanıt</strong> {h(item.kanit)}</p>' if item.kanit else "")
+                + '</li>'
+                for item in items
+            ) + "</ul>"
+
+        body += ('<section><h2>Öncelikli işler</h2>' +
+                 (finding_rows(outstanding) if outstanding else "<p>Açık bulgu kaydı yok.</p>") + "</section>")
+        if closed:
+            body += f'<section><details class="audit-details"><summary>Giderilen bulgular</summary>{finding_rows(closed)}</details></section>'
+        return body + '<section><h2>Kontrol kanıtları</h2>' + "".join(
+            f'<details class="audit-details"><summary>{h(title)}</summary><ul>'
+            + "".join(f"<li>{h(row)}</li>" for row in rows) + "</ul></details>"
+            for title, rows in report_sections(result)[:-1]
+        ) + "</section>"
 
     @staticmethod
     def upload_fields(content_type, body):
@@ -564,18 +676,21 @@ class Web:
             links = (f'<p><a href="{url}">Teze dön</a> · <a href="{url}/rapor">Word raporu</a> · '
                      f'<a href="{url}/rapor?format=pdf">PDF raporu</a> · '
                      f'<a href="{url}/rapor?beyan=1">Beyan taslağı</a></p>')
+            if academic:
+                links += f'<p><a href="{url}?dosya={ethics.FILES[0]}">Akademik kayıt dosyasını aç</a></p>'
+            actions = ""
             if row["status"] == "active" and academic:
-                links += f"""<form action="{url}/belge" method="post" enctype="multipart/form-data">
+                actions += f"""<section><h2>Kanıt belgesi ekle</h2><form action="{url}/belge" method="post" enctype="multipart/form-data">
                     {inputs(base=row["head"])}
                     <label>Belge türü <select name="tur"><option value="kilavuz">Kılavuz</option>
                     <option value="izin">İzin</option><option value="danisman">Danışman</option>
                     <option value="benzerlik">Benzerlik</option><option value="veri">Veri kanıtı</option></select></label>
                     <label>PDF veya Word belgesi <input name="belge" type="file" accept=".pdf,.docx" required></label>
-                    <button>Yerel çalışma kaydına yükle</button></form>"""
+                    <button>Yerel çalışma kaydına yükle</button></form></section>"""
                 stages = "".join(f'<option value="{item}">{h(item.replace("_", " "))}</option>'
                                  for item in ethics.MILESTONES)
                 files = "".join(f'<option value="{name}">{name}</option>' for name in ethics.EVENT_FILES)
-                links += "<section><h2>Öğrenci katkısını kaydet</h2>" + form(
+                actions += "<section><h2>Öğrenci katkısını kaydet</h2>" + form(
                     url + "/katki", "Katkıyı kaydet", f"""
                     <label>Aşama <select name="asama">{stages}</select></label>
                     <label>Eser <select name="dosya">{files}</select></label>
@@ -591,7 +706,8 @@ class Web:
                 links += '<section><h2>Yüklenen belgeler</h2><ul>' + "".join(
                     f'<li><a href="{url}/belge?dosya={h(name)}">{h(name)}</a></li>' for name in stored
                 ) + "</ul></section>"
-            return self.ok(page("Akademik güvenilirlik", links + self.ethics_panel(result)))
+            return self.ok(page("Akademik güvenilirlik",
+                                links + self.ethics_panel(result, active=academic) + actions))
         kind = query.get("format", "docx")
         if kind not in ("docx", "pdf"):
             raise Missing()
@@ -642,9 +758,10 @@ class Web:
             return self.redirect(url)
         with unpack(content) as folder:
             result = ethics.evaluate(folder)
+            academic = ethics.enabled(folder)
             _, stage, progress, _ = summary(folder)
         body = f'<p>İlerleme {progress}/{len(STAGES)} · {h(STAGES.get(stage, "Tamamlandı"))}</p>'
-        body += self.ethics_panel(result)
+        body += self.ethics_panel(result, active=academic)
         body += form(url, "Kararı kaydet", """
             <label>Karar <select name="decision"><option value="yorum">Geri bildirim</option>
             <option value="duzeltme">Düzeltme iste</option><option value="onay">Bu sürümü onayla</option></select></label>

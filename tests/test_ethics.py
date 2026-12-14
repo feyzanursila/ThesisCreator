@@ -200,6 +200,9 @@ class EthicsTests(TestCase):
         self.assert_blocked("Yapılmamış görüşme")
 
     def test_word_pdf_and_incomplete_report(self):
+        self.dossier["iddialar"]["I1"].pop("atif")
+        self.dossier["kaynakca"].pop("K1")
+        self.dossier.pop("benzerlik", None)
         self.record_review(inceleyen="")
         result = ethics.evaluate(self.folder)
         self.assertFalse(result["hazir"])
@@ -209,6 +212,12 @@ class EthicsTests(TestCase):
         visible = "".join(page.extract_text() for page in pdf.pages)
         self.assertIn("Öğrenci katkısı", visible)
         self.assertIn("Bağımsız inceleme", visible)
+        self.assertIn("Denetim bağı SHA-256", visible)
+        self.assertIn("Aranacak kanıt", visible)
+        messages = [finding.sorun for finding in result["bulgular"]]
+        self.assertTrue(any("atıf ibaresi denetim kaydında eksik" in message for message in messages))
+        self.assertTrue(any("kaynakça ibaresi denetim kaydında eksik" in message for message in messages))
+        self.assertIn("Taramanın yapılıp yapılmadığı kayıtlı değil.", messages)
 
     def test_guide_is_untrusted_local_data_and_active_content_is_rejected(self):
         path = self.root / "guide.docx"
